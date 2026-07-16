@@ -158,7 +158,7 @@ impl DriftWm {
     /// own vblanks, and a global stamp would let whichever renders first
     /// satisfy the interval and starve the rest.
     pub fn background_animation_due(&self, output_name: &str) -> bool {
-        if !self.render.background_is_animated {
+        if !self.render.background_is_animated || self.config.background.animate_paused {
             return false;
         }
         let fps = self.config.background.animate_fps;

@@ -349,6 +349,12 @@
 # # Lowering it cuts the background's GPU cost.
 # animate_fps = 0
 
+# # Freeze animated (`u_time`) shader backgrounds entirely: no animation ticks,
+# # the time uniform never advances on its own, and animated-blur refreshes for
+# # the background stop. Camera pans/zooms still update it normally. Toggleable
+# # via config hot-reload — pause during a game or screenshare, resume after.
+# animate_paused = false
+
 [bindings]
 # # Drop a whole category of built-in bindings ("keys", "mouse", "gestures",
 # # "touch") and keep only your own entries for it. To drop one binding, set it

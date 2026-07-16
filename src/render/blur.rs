@@ -1191,7 +1191,12 @@ pub(crate) fn process_blur_requests(
             view_changed: shared.view != view,
             bg_structure_changed: background_structure_changed(&shared.background, &background),
             bg_content_changed: shared.background != background,
-            animate_blur_fps: state.config.effects.animate_blur_fps,
+            // A paused background never re-samples: 0 is the "capture once" case.
+            animate_blur_fps: if state.config.background.animate_paused {
+                0
+            } else {
+                state.config.effects.animate_blur_fps
+            },
         });
         // The beat ticks whether or not the textures are rendered from it: it is
         // what keeps a window that renders its own backdrop — occluded, or on

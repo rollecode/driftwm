@@ -758,6 +758,12 @@ Default: `0`
 
 Frame-rate cap (0-1000) for animated (u_time) shaders; 0 = every frame. Lowering it cuts the background's GPU cost.
 
+### `animate_paused`
+
+Default: `false`
+
+Freeze animated (`u_time`) shader backgrounds entirely: no animation ticks, the time uniform never advances on its own, and animated-blur refreshes for the background stop. Camera pans/zooms still update it normally. Toggleable via config hot-reload — pause during a game or screenshare, resume after.
+
 ## `[bindings]`
 
 ### `disable_defaults`
