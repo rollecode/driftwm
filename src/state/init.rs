@@ -427,6 +427,7 @@ impl DriftWm {
             pre_exited_fullscreen: None,
             cycle_navigating: false,
             disconnected_outputs: HashSet::new(),
+            monitorless_closes: HashMap::new(),
             unplugged_cameras: HashMap::new(),
             output_config_dirty: false,
             pending_mode_changes: HashMap::new(),

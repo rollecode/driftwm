@@ -113,7 +113,7 @@ impl WlrLayerShellHandler for DriftWm {
             // waiting on a configure nothing will ever send. Close the contract
             // so it can retry or give up.
             tracing::warn!("No output available for layer surface, closing");
-            surface.send_close();
+            self.close_monitorless(&surface, &namespace);
             return;
         };
 
@@ -161,7 +161,7 @@ impl WlrLayerShellHandler for DriftWm {
         // the placeholder would retire it with the bar still in its map.
         if self.disconnected_outputs.contains(&resolved_output.name()) {
             tracing::debug!("No monitor attached for layer surface, closing");
-            surface.send_close();
+            self.close_monitorless(&surface, &namespace);
             return;
         }
 
@@ -247,5 +247,38 @@ impl WlrLayerShellHandler for DriftWm {
         // every layer popup would render twice.
         let popup = PopupKind::Xdg(popup);
         self.unconstrain_popup(&popup);
+    }
+}
+
+const MONITORLESS_CLOSE_LIMIT: u32 = 20;
+const MONITORLESS_CLOSE_WINDOW: std::time::Duration = std::time::Duration::from_secs(1);
+
+impl DriftWm {
+    /// Close a layer surface that has no monitor to live on, unless its client
+    /// reopens it in a loop: each cycle leaks GPU memory until VRAM is full.
+    /// Past the limit the surface is left unconfigured, which ends the loop.
+    fn close_monitorless(&mut self, surface: &LayerSurface, namespace: &str) {
+        let client = surface
+            .wl_surface()
+            .client()
+            .map(|c| format!("{:?}", c.id()))
+            .unwrap_or_default();
+        let now = std::time::Instant::now();
+        let entry = self
+            .monitorless_closes
+            .entry((client, namespace.to_string()))
+            .or_insert((now, 0));
+        if now.duration_since(entry.0) > MONITORLESS_CLOSE_WINDOW {
+            *entry = (now, 0);
+        }
+        entry.1 += 1;
+
+        if entry.1 > MONITORLESS_CLOSE_LIMIT {
+            if entry.1 == MONITORLESS_CLOSE_LIMIT + 1 {
+                tracing::warn!("Layer surface {namespace} reopens in a loop with no monitor, leaving it unconfigured");
+            }
+            return;
+        }
+        surface.send_close();
     }
 }

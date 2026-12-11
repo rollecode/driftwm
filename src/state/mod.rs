@@ -1258,6 +1258,8 @@ pub struct DriftWm {
     /// Virtual output placeholders kept when all physical outputs disconnect,
     /// so `active_output().unwrap()` doesn't panic.
     pub disconnected_outputs: HashSet<String>,
+    /// Monitorless layer closes per client and namespace: window start, count.
+    pub monitorless_closes: HashMap<(String, String), (Instant, u32)>,
     /// The view held for each unplugged output's reconnect, by name, as the
     /// state file lists only mapped outputs. Taken at the unplug, and for the
     /// last monitor taken again when a monitor connecting retires its

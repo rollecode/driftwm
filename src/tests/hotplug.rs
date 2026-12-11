@@ -755,6 +755,28 @@ fn a_bar_created_with_no_monitor_attached_is_closed() {
     f.hotplug_output(1, (1920, 1080));
 }
 
+/// A client that reopens its bar in a loop while no monitor is attached stops
+/// being closed past the limit, which ends the loop instead of leaking VRAM.
+#[test]
+fn a_bar_reopened_in_a_loop_with_no_monitor_is_left_unconfigured() {
+    let mut f = Fixture::new();
+    let out = f.add_output(1, (1920, 1080));
+    f.remove_output(&out);
+    let id = f.add_client();
+
+    let bars: Vec<_> = (0..30)
+        .map(|_| create_bar(&mut f, id, KeyboardInteractivity::None))
+        .collect();
+
+    assert!(f.client(id).layer(&bars[0]).close_requested);
+    assert!(
+        !f.client(id).layer(&bars[29]).close_requested,
+        "the loop must stop being closed"
+    );
+    assert_eq!(mapped_layers(&mut f), 0, "no layer map may hold a bar");
+    f.hotplug_output(1, (1920, 1080));
+}
+
 /// A launcher asking for the keyboard while no monitor is attached is closed
 /// before it can take it, and the keyboard stays with the window once a
 /// monitor is plugged back in.
